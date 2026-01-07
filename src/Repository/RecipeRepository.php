@@ -49,7 +49,7 @@ class RecipeRepository extends ServiceEntityRepository
         return $this->paginator->paginate(
             $query,
             $page,
-            2,
+            10,
             [
                 'distinct' => false,
                 'sortFieldAllowList' => ['r.id', 'r.title']
