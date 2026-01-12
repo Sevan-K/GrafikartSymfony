@@ -25,7 +25,7 @@ class RecipeRepository extends ServiceEntityRepository
      * @param string $titleFilter
      * @return PaginationInterface<int, mixed>
      */
-    public function paginateRecipes(int $page, ?string $titleFilter = ''): PaginationInterface
+    public function paginateRecipes(int $page, ?string $titleFilter = '', ?int $userId): PaginationInterface
     {
         // return new Paginator(
         //     $this->createQueryBuilder('r')
@@ -42,9 +42,14 @@ class RecipeRepository extends ServiceEntityRepository
             $query->andWhere("r.title LIKE :filterValue")
                 ->setParameter('filterValue', '%' . $titleFilter . '%');
         }
+        if ($userId) {
+            $query->andWhere('r.user = :user')
+                ->setParameter('user', $userId);
+        }
         $query
             ->leftJoin('r.category', 'c')
             ->addSelect('c');
+
 
         return $this->paginator->paginate(
             $query,

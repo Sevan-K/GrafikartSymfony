@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Entity\User;
+use App\Security\Voter\AdminVoter;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -18,7 +19,7 @@ class UserFixtures extends Fixture
 
         // Admin User
         $user = new User();
-        $user->setRoles(['ROLE_ADMIN'])
+        $user->setRoles([AdminVoter::ADMIN])
             ->setEmail('admin@admin.fr')
             ->setUsername('admin')
             ->setIsVerified(true)

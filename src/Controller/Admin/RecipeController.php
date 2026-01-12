@@ -5,12 +5,15 @@ namespace App\Controller\Admin;
 use App\Demo;
 use App\Entity\Category;
 use App\Entity\Recipe;
+use App\Entity\User;
 use App\Form\RecipeType;
 use App\Repository\CategoryRepository;
 use App\Repository\RecipeRepository;
+use App\Security\Voter\RecipeVoter;
 use \DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +26,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\VarDumper\Cloner\Data;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
-#[IsGranted('ROLE_ADMIN')]
+// #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/recipes', 'admin.recipe.')]
 final class RecipeController extends AbstractController
 {
@@ -36,7 +39,8 @@ final class RecipeController extends AbstractController
     // }
 
     #[Route('/', name: 'index')]
-    public function index(CategoryRepository $categoryRepository, Request $request): Response
+    #[IsGranted(RecipeVoter::LIST)]
+    public function index(CategoryRepository $categoryRepository, Request $request, Security $security): Response
     {
 
         // $this->denyAccessUnlessGranted('ROLE_USER');
@@ -86,9 +90,11 @@ final class RecipeController extends AbstractController
         $page = $request->query->getInt('page', 1);
         $titleFilter = $request->query->getString('titleFilter', '');
 
-        $recipes = $this->repository->paginateRecipes($page, $titleFilter);
-        // $pages = ceil($recipes->getTotalItemCount() / $limit);
+        $userId = $security->getUser()->getId();
+        $canListAll = $security->isGranted(RecipeVoter::LIST_ALL);
 
+        $recipes = $this->repository->paginateRecipes($page, $titleFilter, $canListAll ? null : $userId);
+        // $pages = ceil($recipes->getTotalItemCount() / $limit);
         // dd($recipes->count());
 
         return $this->render(
@@ -127,6 +133,7 @@ final class RecipeController extends AbstractController
     }
 
     #[Route('/create', 'create')]
+    #[IsGranted(RecipeVoter::CREATE)]
     public function create(Request $request, EntityManagerInterface $em): Response
     {
         $recipe = new Recipe();
@@ -148,7 +155,8 @@ final class RecipeController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/{id}', name: 'edit', requirements: ['id' => Requirement::DIGITS], methods: ['GET', 'POST'])]
+    #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
     public function edit(Recipe $recipe, Request $request, EntityManagerInterface $em): Response
     {
         // Symfony finds the recipe with the id
@@ -186,6 +194,7 @@ final class RecipeController extends AbstractController
 
 
     #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
     public function remove(Recipe $recipe, EntityManagerInterface $em)
     {
         $em->remove($recipe);
