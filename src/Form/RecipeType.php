@@ -7,6 +7,7 @@ use App\Entity\Recipe;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -41,9 +42,11 @@ class RecipeType extends AbstractType
                 // 'constraints' => [new Image()],
                 'required' => false,
             ])
+            // ->add('category', CategoryAutocompleteField::class)
             ->add('category', EntityType::class, [
                 'class' => Category::class,
-                'choice_label' => 'name'
+                'choice_label' => 'name',
+                // 'autocomplete' => true,
             ])
             ->add('content', TextareaType::class, [
                 'label' => 'Contenu',
@@ -57,6 +60,13 @@ class RecipeType extends AbstractType
             // ])
             ->add('duration', IntegerType::class, [
                 'label' => 'Temps de préparation'
+            ])
+            ->add('quantities', CollectionType::class, [
+                'entry_type' => QuantityType::class,
+                'allow_add' => true,
+                'by_reference' => false,
+                'entry_options' => ['label' => false],
+                'attr' => ['form_collection']
             ])
             ->add('save', SubmitType::class, [
                 'label' => 'Envoyer'

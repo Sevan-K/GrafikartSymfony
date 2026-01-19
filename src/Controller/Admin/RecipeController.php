@@ -24,6 +24,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\VarDumper\Cloner\Data;
+use Symfony\UX\Turbo\TurboBundle;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
 // #[IsGranted('ROLE_ADMIN')]
@@ -195,11 +196,24 @@ final class RecipeController extends AbstractController
 
     #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
     #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
-    public function remove(Recipe $recipe, EntityManagerInterface $em)
+    public function remove(Request $request, Recipe $recipe, EntityManagerInterface $em)
     {
+        $recipeId = $recipe->getId();
         $em->remove($recipe);
         $em->flush();
-        $this->addFlash('success', 'La recette a bien été supprimée');
+
+        $message = 'La recette a bien été supprimée';
+
+        if ($request->getPreferredFormat() === TurboBundle::STREAM_FORMAT) {
+            $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
+
+            return $this->render('admin/recipe/delete.html.twig', [
+                'recipeId' => $recipeId,
+                'message' => $message,
+            ]);
+        }
+
+        $this->addFlash('success', $message);
 
         return  $this->redirectToRoute('admin.recipe.index');
     }
