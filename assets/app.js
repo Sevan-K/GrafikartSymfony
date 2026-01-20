@@ -1,11 +1,11 @@
 import "./stimulus_bootstrap.js";
-import canvasConfetti from "canvas-confetti";
+// import canvasConfetti from "canvas-confetti";
 
-console.log("hello world !");
+// console.log("hello world !");
 
-document.body.addEventListener("click", () => {
-    canvasConfetti();
-});
+// document.body.addEventListener("click", () => {
+//     canvasConfetti();
+// });
 
 /*
  * Welcome to your app's main JavaScript file!

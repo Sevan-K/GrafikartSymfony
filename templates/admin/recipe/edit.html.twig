@@ -24,27 +24,5 @@
 		<turbo-frame	id="recipe_{{ recipe.id }}">
 			{{ form(form, {action: path('admin.recipe.edit', {id: recipe.id})}) }}
 			</turbo-frame>
-
-			<script>
-				let quantitiesElement = document.getElementById("recipe_quantities");
-				const btn = document.createElement("button");
-				btn.setAttribute("class", "btn btn-secondary");
-				btn.innerText = "Ajouter un ingrédient";
-				btn.setAttribute("type", "button");
-				btn.addEventListener("click", (e) => {
-					e.preventDefault();
-					const element = document
-						.createRange()
-						.createContextualFragment(
-							quantitiesElement.dataset["prototype"].replaceAll(
-								"__name__",
-								quantitiesElement.childElementCount
-							)
-						).firstElementChild;
-
-					e.currentTarget.insertAdjacentElement("beforebegin", element);
-				});
-				quantitiesElement.append(btn)
-			</script>
 		{% endblock %}
 		

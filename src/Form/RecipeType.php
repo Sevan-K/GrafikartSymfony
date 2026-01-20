@@ -42,12 +42,12 @@ class RecipeType extends AbstractType
                 // 'constraints' => [new Image()],
                 'required' => false,
             ])
-            // ->add('category', CategoryAutocompleteField::class)
-            ->add('category', EntityType::class, [
-                'class' => Category::class,
-                'choice_label' => 'name',
-                // 'autocomplete' => true,
-            ])
+            ->add('category', CategoryAutocompleteField::class)
+            // ->add('category', EntityType::class, [
+            // 'class' => Category::class,
+            // 'choice_label' => 'name',
+            // 'autocomplete' => true,
+            // ])
             ->add('content', TextareaType::class, [
                 'label' => 'Contenu',
                 'empty_data' => '',
@@ -64,9 +64,14 @@ class RecipeType extends AbstractType
             ->add('quantities', CollectionType::class, [
                 'entry_type' => QuantityType::class,
                 'allow_add' => true,
+                'allow_delete' => true,
                 'by_reference' => false,
                 'entry_options' => ['label' => false],
-                'attr' => ['form_collection']
+                'attr' => [
+                    'data-controller' => 'form-collection',
+                    'data-form-collection-add-label-value' => 'Ajouter un ingédient',
+                    'data-form-collection-delete-label-value' => "Supprimer l'ingédient",
+                ]
             ])
             ->add('save', SubmitType::class, [
                 'label' => 'Envoyer'
