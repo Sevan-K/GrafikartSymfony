@@ -355,6 +355,9 @@
     "twig/extra-bundle": {
         "version": "v3.22.0"
     },
+    "univlorraine/symfony-cas-bundle": {
+        "version": "1.2.1"
+    },
     "vich/uploader-bundle": {
         "version": "2.9",
         "recipe": {

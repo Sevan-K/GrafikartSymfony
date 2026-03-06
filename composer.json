@@ -49,6 +49,7 @@
         "twig/extra-bundle": "^3.22",
         "twig/inky-extra": "^3.22",
         "twig/twig": "^2.12|^3.0",
+        "univlorraine/symfony-cas-bundle": "*",
         "vich/uploader-bundle": "^2.9"
     },
     "config": {

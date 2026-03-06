@@ -40,7 +40,7 @@ final class RecipeController extends AbstractController
     // }
 
     #[Route('/', name: 'index')]
-    #[IsGranted(RecipeVoter::LIST)]
+    // #[IsGranted(RecipeVoter::LIST)]
     public function index(CategoryRepository $categoryRepository, Request $request, Security $security): Response
     {
 
@@ -92,7 +92,8 @@ final class RecipeController extends AbstractController
         $titleFilter = $request->query->getString('titleFilter', '');
 
         $userId = $security->getUser()->getId();
-        $canListAll = $security->isGranted(RecipeVoter::LIST_ALL);
+        $canListAll = true;
+        // $canListAll = $security->isGranted(RecipeVoter::LIST_ALL);
 
         $recipes = $this->repository->paginateRecipes($page, $titleFilter, $canListAll ? null : $userId);
         // $pages = ceil($recipes->getTotalItemCount() / $limit);
@@ -134,7 +135,7 @@ final class RecipeController extends AbstractController
     }
 
     #[Route('/create', 'create')]
-    #[IsGranted(RecipeVoter::CREATE)]
+    // #[IsGranted(RecipeVoter::CREATE)]
     public function create(Request $request, EntityManagerInterface $em): Response
     {
         $recipe = new Recipe();
@@ -157,7 +158,7 @@ final class RecipeController extends AbstractController
     }
 
     #[Route('/{id}', name: 'edit', requirements: ['id' => Requirement::DIGITS], methods: ['GET', 'POST'])]
-    #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
+    // #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
     public function edit(Recipe $recipe, Request $request, EntityManagerInterface $em): Response
     {
         // Symfony finds the recipe with the id
@@ -195,7 +196,7 @@ final class RecipeController extends AbstractController
 
 
     #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
+    // #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
     public function remove(Request $request, Recipe $recipe, EntityManagerInterface $em)
     {
         $recipeId = $recipe->getId();

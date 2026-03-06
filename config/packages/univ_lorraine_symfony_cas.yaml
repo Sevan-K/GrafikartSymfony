@@ -1,0 +1,7 @@
+univ_lorraine_symfony_cas:
+    cas_url: sso.cirad.fr
+    cas_context: ~
+    cas_service_base_url: https://pmm-catalogue-sites.cirad.fr:8442/
+    cas_login_redirect: /admin/recipes/
+    cas_logout_redirect: /
+    public_access_regex : "@^/$@"

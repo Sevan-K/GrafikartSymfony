@@ -13,6 +13,11 @@ security:
             entity:
                 class: App\Entity\User
                 property: apiToken
+        sso_user_provider:
+            id: App\Security\SsoUserProvider
+        all_users:
+            chain:
+                providers: ['sso_user_provider', 'app_user_provider']
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -23,21 +28,35 @@ security:
             custom_authenticator: App\Security\APIAuthenticator
             stateless: true
             lazy: true
+        secure:
+            pattern: ^/secure
+            provider: sso_user_provider
+            security: true
+            custom_authenticators:
+                - univ_lorraine_symfony_cas.authenticator
         main:
             lazy: true
-            provider: app_user_provider
-            custom_authenticator: App\Security\AppAuthenticator
+            security: true
+            # custom_authenticator: App\Security\AppAuthenticator
             # form_login:
             #     login_path: app_login
             #     check_path: app_login
             #     enable_csrf: true
+            # provider: app_user_provider  # Required for CAS to load User entities
+            # custom_authenticators:
+                # - univ_lorraine_symfony_cas.authenticator
+            provider: all_users  # Default local
+            custom_authenticators:
+                - univ_lorraine_symfony_cas.authenticator  # SSO
+                - App\Security\AppAuthenticator            # Local fallback
+            entry_point: univ_lorraine_symfony_cas.authenticator
             logout:
-                path: app_logout
+                path: univ_lorraine_symfony_cas.logout
 
-            remember_me:
-                secret: "%kernel.secret%"
-                lifetime: 604800
-                path: /
+            # remember_me:
+            #     secret: "%kernel.secret%"
+            #     lifetime: 604800
+            #     path: /
                 # by default, the feature is enabled by checking a checkbox in the
                 # login form, uncomment the following line to always enable it.
                 #always_remember_me: true
@@ -53,6 +72,15 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
+        # Public CAS routes (login/logout)
+        - { path: ^/auth-cas/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/auth-cas/logout$, roles: PUBLIC_ACCESS }
+        # Public homepage and static assets
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/static, roles: PUBLIC_ACCESS }
+        - { path: ^/assets, roles: PUBLIC_ACCESS }
+        - { path: ^/(css|js|images|favicon.ico), roles: PUBLIC_ACCESS }
+    
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 

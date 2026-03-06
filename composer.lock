@@ -4,8 +4,79 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0485edc82a7adc6e1acfcfbeffda3e49",
+    "content-hash": "ab4206d4b4f562dfcf1cda18d67cfaa2",
     "packages": [
+        {
+            "name": "apereo/phpcas",
+            "version": "1.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/apereo/phpCAS.git",
+                "reference": "c129708154852656aabb13d8606cd5b12dbbabac"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/apereo/phpCAS/zipball/c129708154852656aabb13d8606cd5b12dbbabac",
+                "reference": "c129708154852656aabb13d8606cd5b12dbbabac",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-dom": "*",
+                "php": ">=7.1.0",
+                "psr/log": "^1.0 || ^2.0 || ^3.0"
+            },
+            "require-dev": {
+                "monolog/monolog": "^1.0.0 || ^2.0.0",
+                "phpstan/phpstan": "^1.5",
+                "phpunit/phpunit": ">=7.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.3.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "source/CAS.php"
+                ],
+                "classmap": [
+                    "source/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Joachim Fritschi",
+                    "email": "jfritschi@freenet.de",
+                    "homepage": "https://github.com/jfritschi"
+                },
+                {
+                    "name": "Adam Franco",
+                    "homepage": "https://github.com/adamfranco"
+                },
+                {
+                    "name": "Henry Pan",
+                    "homepage": "https://github.com/phy25"
+                }
+            ],
+            "description": "Provides a simple API for authenticating users against a CAS server",
+            "homepage": "https://wiki.jasig.org/display/CASC/phpCAS",
+            "keywords": [
+                "apereo",
+                "cas",
+                "jasig"
+            ],
+            "support": {
+                "issues": "https://github.com/apereo/phpCAS/issues",
+                "source": "https://github.com/apereo/phpCAS/tree/1.6.1"
+            },
+            "time": "2023-02-19T19:52:35+00:00"
+        },
         {
             "name": "composer/semver",
             "version": "3.4.4",
@@ -8297,6 +8368,61 @@
                 }
             ],
             "time": "2025-10-29T15:56:47+00:00"
+        },
+        {
+            "name": "univlorraine/symfony-cas-bundle",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/univlorraine/SymfonyCasBundle.git",
+                "reference": "bf426cac1b8cd4bea490c87c14b8d59560b7f959"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/univlorraine/SymfonyCasBundle/zipball/bf426cac1b8cd4bea490c87c14b8d59560b7f959",
+                "reference": "bf426cac1b8cd4bea490c87c14b8d59560b7f959",
+                "shasum": ""
+            },
+            "require": {
+                "apereo/phpcas": "~1.6.1",
+                "php": ">=7.4",
+                "symfony/framework-bundle": "^5.4|^6.0|^7.0",
+                "symfony/security-bundle": "^5.4|^6.0|^7.0"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "symfony": {
+                    "allow-contrib": "true"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "UnivLorraine\\Bundle\\SymfonyCasBundle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "CECILL-2.1"
+            ],
+            "authors": [
+                {
+                    "name": "Benjamin Lemoine",
+                    "email": "benjamin.lemoine@univ-lorraine.fr"
+                }
+            ],
+            "description": "Symfony 5.4+ bundle for CAS Authentication wrapping phpCAS lib from Apereo",
+            "keywords": [
+                "Authentication",
+                "SSO",
+                "Université de Lorraine",
+                "cas",
+                "symfony"
+            ],
+            "support": {
+                "issues": "https://github.com/univlorraine/SymfonyCasBundle/issues",
+                "source": "https://github.com/univlorraine/SymfonyCasBundle/tree/1.2.1"
+            },
+            "time": "2026-01-29T09:20:57+00:00"
         },
         {
             "name": "vich/uploader-bundle",
