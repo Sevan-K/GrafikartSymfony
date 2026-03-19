@@ -17,7 +17,7 @@ security:
             id: App\Security\SsoUserProvider
         all_users:
             chain:
-                providers: ['sso_user_provider', 'app_user_provider']
+                providers: ["sso_user_provider", "app_user_provider"]
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -28,28 +28,11 @@ security:
             custom_authenticator: App\Security\APIAuthenticator
             stateless: true
             lazy: true
-        secure:
-            pattern: ^/secure
-            provider: sso_user_provider
-            security: true
-            custom_authenticators:
-                - univ_lorraine_symfony_cas.authenticator
         main:
             lazy: true
             security: true
-            # custom_authenticator: App\Security\AppAuthenticator
-            # form_login:
-            #     login_path: app_login
-            #     check_path: app_login
-            #     enable_csrf: true
-            # provider: app_user_provider  # Required for CAS to load User entities
-            # custom_authenticators:
-                # - univ_lorraine_symfony_cas.authenticator
-            provider: all_users  # Default local
-            custom_authenticators:
-                - univ_lorraine_symfony_cas.authenticator  # SSO
-                - App\Security\AppAuthenticator            # Local fallback
-            entry_point: univ_lorraine_symfony_cas.authenticator
+            provider: sso_user_provider
+            custom_authenticator: univ_lorraine_symfony_cas.authenticator
             logout:
                 path: univ_lorraine_symfony_cas.logout
 
@@ -57,11 +40,11 @@ security:
             #     secret: "%kernel.secret%"
             #     lifetime: 604800
             #     path: /
-                # by default, the feature is enabled by checking a checkbox in the
-                # login form, uncomment the following line to always enable it.
-                #always_remember_me: true
-                # where to redirect after logout
-                # target: app_any_route
+            # by default, the feature is enabled by checking a checkbox in the
+            # login form, uncomment the following line to always enable it.
+            #always_remember_me: true
+            # where to redirect after logout
+            # target: app_any_route
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -80,7 +63,7 @@ security:
         - { path: ^/static, roles: PUBLIC_ACCESS }
         - { path: ^/assets, roles: PUBLIC_ACCESS }
         - { path: ^/(css|js|images|favicon.ico), roles: PUBLIC_ACCESS }
-    
+
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 

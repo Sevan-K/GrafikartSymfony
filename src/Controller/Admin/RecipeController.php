@@ -43,7 +43,6 @@ final class RecipeController extends AbstractController
     // #[IsGranted(RecipeVoter::LIST)]
     public function index(CategoryRepository $categoryRepository, Request $request, Security $security): Response
     {
-
         // $this->denyAccessUnlessGranted('ROLE_USER');
 
         // $rice = $this->repository->findOneBy(['slug' => 'riz-cantonais']);
