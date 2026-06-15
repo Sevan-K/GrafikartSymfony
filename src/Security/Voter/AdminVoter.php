@@ -2,10 +2,10 @@
 
 namespace App\Security\Voter;
 
+use App\Entity\OidcUser;
 use App\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 final class AdminVoter extends Voter
 {
@@ -20,7 +20,7 @@ final class AdminVoter extends Voter
         $user = $token->getUser();
 
         // if the user is anonymous, do not grant access
-        if (!$user instanceof User) {
+        if (!$user instanceof User && !$user instanceof OidcUser) {
             return false;
         }
 
