@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -12,8 +13,9 @@ final class OidcController extends AbstractController
 {
     // TODO: add to env
     private string $authUrl = "https://sso-dev.cirad.fr/oidc/oidcAuthorize";
+    private string $logoutEndpoint = "https://sso-dev.cirad.fr/oidc/oidcLogout";
 
-    #[Route('login/oidc', name: 'oidc.login')]
+    #[Route('/login/oidc', name: 'oidc.login')]
     public function login(): Response
     {
 
@@ -29,7 +31,7 @@ final class OidcController extends AbstractController
         return new RedirectResponse($this->authUrl . '?' . http_build_query($params));
     }
 
-    #[Route('login/check', name: 'oidc.callback')]
+    #[Route('/login/check', name: 'oidc.callback')]
     public function callback(): Response
     {
         // Intercepted by the authenticator
@@ -40,9 +42,22 @@ final class OidcController extends AbstractController
         return $this->redirectToRoute('admin.recipe.index');
     }
 
-    #[Route('logout', name: 'oidc.logout')]
+    #[Route('/logout', name: 'app_logout')]
     public function logout(): void
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
+    }
+
+
+    #[Route('/oidc/logout', name: 'oidc.logout')]
+    public function oidcLogout(Request $request): Response
+    {
+        $params = [
+            'client_id' => "KqHKSaVRrt6HsXQyezGixU5afYot2S",
+            'post_logout_redirect_uri' => $this->generateUrl('home', [], UrlGeneratorInterface::ABSOLUTE_URL),
+        ];
+        $logoutUrl = $this->logoutEndpoint . '?'    . http_build_query($params);
+
+        return new RedirectResponse($logoutUrl);
     }
 }

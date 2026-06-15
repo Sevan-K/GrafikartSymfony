@@ -42,8 +42,6 @@ final class RecipeVoter extends Voter
         $user = $token->getUser();
 
         // if the user is anonymous, do not grant access
-        dump($user);
-        dump($user instanceof User);
         if (!$user instanceof User && !$user instanceof OidcUser) {
             return false;
         }

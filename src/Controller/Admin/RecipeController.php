@@ -80,7 +80,7 @@ final class RecipeController extends AbstractController
         $page = $request->query->getInt('page', 1);
         $titleFilter = $request->query->getString('titleFilter', '');
 
-        dump($security->getUser());
+        // dump($security->getUser());
 
         $userId = $security->getUser()->getId();
         $canListAll = true;

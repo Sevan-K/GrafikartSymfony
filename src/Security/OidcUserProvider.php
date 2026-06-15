@@ -51,9 +51,7 @@ class OidcUserProvider implements UserProviderInterface
     public function loadUserFromOidc(array $userData): OidcUser
     {
         $email = $userData['email'];
-        dump("email from oidc => $email");
-        // $user = $this->oidcUserRepository->findOneBy(['email' => $email]);
-        $user = $this->oidcUserRepository->findUserByEmail($email);
+        $user = $this->oidcUserRepository->findOneBy(['email' => $email]);
 
         if (!$user) {
             $user = (new OidcUser())
@@ -67,14 +65,13 @@ class OidcUserProvider implements UserProviderInterface
             $this->entityManagerInterface->persist($user);
             $this->entityManagerInterface->flush();
         }
-        dump($user);
 
         return $user;
     }
 
     public function refreshUser(UserInterface $user): UserInterface
     {
-        return $user;
+        return $this->oidcUserRepository->findOneBy(['email' => $user->getUserIdentifier()]);
     }
 
     public function supportsClass(string $class): bool

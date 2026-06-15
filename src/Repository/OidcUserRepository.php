@@ -16,13 +16,13 @@ class OidcUserRepository extends ServiceEntityRepository
         parent::__construct($registry, OidcUser::class);
     }
 
-    public function findUserByEmail(string $email): ?OidcUser
-    {
-        return $this->createQueryBuilder('u')
-            ->where('u.email = :identifier')
-            ->setParameter('identifier', $email)
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
+    // public function findUserByEmail(string $email): ?OidcUser
+    // {
+    //     return $this->createQueryBuilder('u')
+    //         ->where('u.email = :identifier')
+    //         ->setParameter('identifier', $email)
+    //         ->setMaxResults(1)
+    //         ->getQuery()
+    //         ->getOneOrNullResult();
+    // }
 }
