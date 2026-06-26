@@ -42,21 +42,36 @@ final class OidcController extends AbstractController
         return $this->redirectToRoute('admin.recipe.index');
     }
 
+    #[Route('/oidc/initiate-logout', name: 'oidc.initiate_logout')]
+    public function initiateLogout(Request $request)
+    {
+        $session = $request->getSession();
+        $idToken = $session->get('oidc_id_token');
+
+        return $this->redirectToRoute('oidc.logout', ['token' => $idToken]);
+    }
+
     #[Route('/logout', name: 'app_logout')]
     public function logout(): void
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
 
-
     #[Route('/oidc/logout', name: 'oidc.logout')]
     public function oidcLogout(Request $request): Response
     {
+        $idToken = $request->query->get('token');
+        // dd($idToken);
+
         $params = [
-            'client_id' => "KqHKSaVRrt6HsXQyezGixU5afYot2S",
-            'post_logout_redirect_uri' => $this->generateUrl('home', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'post_logout_redirect_uri' => $this->generateUrl('app_logout', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ];
-        $logoutUrl = $this->logoutEndpoint . '?'    . http_build_query($params);
+
+        if ($idToken) {
+            $params['id_token_hint'] = $idToken;
+        }
+
+        $logoutUrl = $this->logoutEndpoint . '?' . http_build_query($params);
 
         return new RedirectResponse($logoutUrl);
     }

@@ -48,7 +48,7 @@ class OidcAuthenticator extends AbstractAuthenticator implements AuthenticationE
         $code = $request->query->get('code');
         $redirectUri = $this->urlGeneratorInterface->generate('oidc.callback', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
-        // TODO: add to en
+        // TODO: env
         $params = [
             'body' => [
                 'grant_type' => 'authorization_code',
@@ -64,10 +64,13 @@ class OidcAuthenticator extends AbstractAuthenticator implements AuthenticationE
 
         $tokenData = $tokenResponse->toArray();
         $accessToken = $tokenData['access_token'] ?? null;
+        $idToken = $tokenData['id_token'] ?? null;
 
         if ($accessToken === null) {
             throw new AuthenticationException("Impossible de récupérer l'access token.");
         }
+
+        $request->getSession()->set('oidc_id_token', $idToken);
 
         // Recover user data
         $userInfoResponse = $this->httpClientInterface->request('GET', $this->userinfoUrl, [

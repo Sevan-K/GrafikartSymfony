@@ -39,7 +39,7 @@ security:
             custom_authenticator: App\Security\OidcAuthenticator
             logout:
                 path: app_logout
-                target: oidc.logout
+                target: home
 
             # custom_authenticator: univ_lorraine_symfony_cas.authenticator
 
