@@ -2,77 +2,47 @@
 
 namespace App\Controller;
 
+use App\Security\OidcUserProvider;
+use Drenso\OidcBundle\OidcClientInterface;
+use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class OidcController extends AbstractController
 {
-    // TODO: add to env
-    private string $authUrl = "https://sso-dev.cirad.fr/oidc/oidcAuthorize";
-    private string $logoutEndpoint = "https://sso-dev.cirad.fr/oidc/oidcLogout";
-
     #[Route('/login/oidc', name: 'oidc.login')]
-    public function login(): Response
+    #[IsGranted('PUBLIC_ACCESS')]
+    /**
+     * This controller forwards the user to the OIDC login
+     *
+     * @throws \Drenso\OidcBundle\Exception\OidcException
+     */
+    public function surfconext(OidcClientInterface $oidcClientInterface): RedirectResponse
     {
-
-        // Config to call OpenID Connect
-        // TODO: pass it in env file
-        $params = [
-            'client_id' => "KqHKSaVRrt6HsXQyezGixU5afYot2S",
-            'response_type' => 'code',
-            'scope' => 'openid profile email',
-            'redirect_uri' => $this->generateUrl('oidc.callback', [], UrlGeneratorInterface::ABSOLUTE_URL),
-        ];
-
-        return new RedirectResponse($this->authUrl . '?' . http_build_query($params));
+        // Redirect to authorization @ OIDC provider
+        return $oidcClientInterface->generateAuthorizationRedirect(scopes: OidcUserProvider::SCOPES);
     }
 
-    #[Route('/login/check', name: 'oidc.callback')]
+    // public function login(): Response
+    // {
+    // return $this->redirectToRoute('admin.recipe.index');
+    // }
+
+    // #[Route('/login/check', name: 'oidc.callback')]
+    // #[IsGranted('PUBLIC_ACCESS')]
     public function callback(): Response
     {
-        // Intercepted by the authenticator
-        // Not executed if authentication succed
-        // return new Response('Authentification en cours...');
-
-        // TODO: try without using this route (only admin/recipe)
         return $this->redirectToRoute('admin.recipe.index');
-    }
-
-    #[Route('/oidc/initiate-logout', name: 'oidc.initiate_logout')]
-    public function initiateLogout(Request $request)
-    {
-        $session = $request->getSession();
-        $idToken = $session->get('oidc_id_token');
-
-        return $this->redirectToRoute('oidc.logout', ['token' => $idToken]);
     }
 
     #[Route('/logout', name: 'app_logout')]
     public function logout(): void
     {
-        throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
-    }
-
-    #[Route('/oidc/logout', name: 'oidc.logout')]
-    public function oidcLogout(Request $request): Response
-    {
-        $idToken = $request->query->get('token');
-        // dd($idToken);
-
-        $params = [
-            'post_logout_redirect_uri' => $this->generateUrl('app_logout', [], UrlGeneratorInterface::ABSOLUTE_URL),
-        ];
-
-        if ($idToken) {
-            $params['id_token_hint'] = $idToken;
-        }
-
-        $logoutUrl = $this->logoutEndpoint . '?' . http_build_query($params);
-
-        return new RedirectResponse($logoutUrl);
+        throw new LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
 }
+
+// https://pmm-catalogue-sites.cirad.fr:8442/login/check?code=OC-123-HvrylLysx7671I9edhaC0IStxmbqTCKO-a49bcb03f06c&state=b9bf6a8ad08c06d5256f15743037e02f&nonce=226cf46516c92a17e912cddc150e1c39

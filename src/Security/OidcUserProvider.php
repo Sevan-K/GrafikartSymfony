@@ -3,18 +3,33 @@
 namespace App\Security;
 
 use App\Entity\OidcUser;
+use App\Entity\User;
 use App\Repository\OidcUserRepository;
 use App\Security\Voter\AdminVoter;
 use Doctrine\ORM\EntityManagerInterface;
+use Drenso\OidcBundle\Exception\OidcException;
+use Drenso\OidcBundle\Model\OidcTokens;
+use Drenso\OidcBundle\Model\OidcUserData;
+use Drenso\OidcBundle\Security\UserProvider\OidcUserProviderInterface;
+use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Throwable;
 
-class OidcUserProvider implements UserProviderInterface
+class OidcUserProvider implements UserProviderInterface, OidcUserProviderInterface
 {
+    /**
+     * Summary of SCOPES
+     * @var array
+     */
+    public const SCOPES = ['openid', 'email', 'profile'];
 
-    // TODO: add in a YAML config file. Add also roles to give (admin, super admin)
-    // TODO: handle roles 
-    private array $allowedUsers = [
+    /**
+     * Summary of ALLOWED_USERS
+     * @var array
+     */
+    private  const ALLOWED_USERS = [
         "sevan.kabakian@cirad.fr",
         "gilles.fournie@cirad.fr",
         "cyrille.gourment@cirad.fr",
@@ -33,37 +48,36 @@ class OidcUserProvider implements UserProviderInterface
         return (new OidcUser())->setEmail($identifier);
     }
 
-    // The function we actually use to provide data from OpenID to the user
-    // dd($userInfoData);
-    // $userInfoData = [
-    //     "email_verified" => "sevan.kabakian@cirad.fr",
-    //     "name" => "Sevan KABAKIAN",
-    //     "nickname" => "Sevan",
-    //     "given_name" => "Sevan",
-    //     "family_name" => "Kabakian",
-    //     "email" => "sevan.kabakian@cirad.fr",
-    //     "sub" => "kabakian",
-    //     "service" => "https://pmm-catalogue-sites.cirad.fr:8442/login/check",
-    //     "auth_time" => 1781250381,
-    //     "id" => "kabakian",
-    //     "client_id" => "KqHKSaVRrt6HsXQyezGixU5afYot2S",
-    // ];
-    public function loadUserFromOidc(array $userData): OidcUser
+
+    public function ensureUserExists(string $userIdentifier, OidcUserData $userData, OidcTokens $tokens): void
     {
-        $email = $userData['email'];
-        $user = $this->oidcUserRepository->findOneBy(['email' => $email]);
+        try {
+            $user = $this->oidcUserRepository->findOneBy(['email' => $userIdentifier]);
+
+            if (!$user) {
+                $user = (new OidcUser())
+                    ->setEmail($userIdentifier)
+                    ->setGivenName($userData->getGivenName())
+                    ->setFamilyName($userData->getFamilyName());
+
+                if (in_array($userIdentifier, self::ALLOWED_USERS)) {
+                    $user->setRoles([AdminVoter::ADMIN]);
+                }
+
+                $this->entityManagerInterface->persist($user);
+                $this->entityManagerInterface->flush();
+            }
+        } catch (Throwable $throwable) {
+            throw new  OidcException('Cannot create user from OIDC', previous: $throwable);
+        }
+    }
+
+    public function loadOidcUser(string $userIdentifier): UserInterface
+    {
+        $user = $this->oidcUserRepository->findOneBy(['email' => $userIdentifier]);
 
         if (!$user) {
-            $user = (new OidcUser())
-                ->setEmail($email)
-                ->setGivenName($userData['given_name'])
-                ->setFamilyName($userData['family_name']);
-
-            if (in_array($email, $this->allowedUsers)) {
-                $user->setRoles([AdminVoter::ADMIN]);
-            }
-            $this->entityManagerInterface->persist($user);
-            $this->entityManagerInterface->flush();
+            throw new UserNotFoundException(sprintf('User with id "%s" not found'));
         }
 
         return $user;
@@ -71,7 +85,19 @@ class OidcUserProvider implements UserProviderInterface
 
     public function refreshUser(UserInterface $user): UserInterface
     {
-        return $this->oidcUserRepository->findOneBy(['email' => $user->getUserIdentifier()]);
+        // if (!$this->supportsClass(get_class($user))) {
+        //     throw new UnsupportedUserException(sprintf('Invalid user class "%s".', get_class($user)));
+        // }
+        // if (!$user instanceof User) {
+        //     throw new UnsupportedUserException(sprintf('Invalid user class "%s".', get_class($user)));
+        // }
+
+        $refreshedUser = $this->oidcUserRepository->findOneBy(['email' => $user->getUserIdentifier()]);
+        // if (!$refreshedUser) {
+        //     throw new UserNotFoundException(sprintf('User with id "%s" not found', $user->getUserIdentifier()));
+        // }
+
+        return $refreshedUser;
     }
 
     public function supportsClass(string $class): bool

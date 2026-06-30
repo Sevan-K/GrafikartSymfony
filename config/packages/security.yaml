@@ -33,14 +33,23 @@ security:
             lazy: true
         main:
             lazy: true
-            security: true
+            # security: true
             provider: oidc_user_provider
-            entry_point: App\Security\OidcAuthenticator
-            custom_authenticator: App\Security\OidcAuthenticator
+            # entry_point: App\Security\OidcAuthenticator
+            # custom_authenticator: App\Security\OidcAuthenticator
+            pattern: ^/
+            oidc:
+                # client: default
+                check_path: login_check
+                login_path: oidc.login
+                # enable_end_session_listener: true
+                user_identifier_property: email
+                # always_use_default_target_path: true # test
+                # default_target_path: admin.recipe.index
+
             logout:
                 path: app_logout
                 target: home
-
             # custom_authenticator: univ_lorraine_symfony_cas.authenticator
 
             # logout:
@@ -65,8 +74,11 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
+        # Permettre l'accès public absolu aux routes de login OIDC
+        - { path: ^/login/oidc, roles: PUBLIC_ACCESS }
+        - { path: ^/login/check, roles: PUBLIC_ACCESS }
         # OIDC rules
-        # - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/, roles: PUBLIC_ACCESS }
         # - { path: ^/login/check, roles: PUBLIC_ACCESS }
         # Public CAS routes (login/logout)

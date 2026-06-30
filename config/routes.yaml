@@ -3,6 +3,9 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+login_check:
+    path: /login/check
+    controller: App\Controller\OidcController::callback
 # A way to handle routes (not used much)
 # home:
 #     path: /
