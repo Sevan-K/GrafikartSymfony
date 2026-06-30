@@ -31,11 +31,11 @@ final class OidcController extends AbstractController
     // return $this->redirectToRoute('admin.recipe.index');
     // }
 
-    // #[Route('/login/check', name: 'oidc.callback')]
+    #[Route('/login/check', name: 'oidc.callback')]
     // #[IsGranted('PUBLIC_ACCESS')]
     public function callback(): Response
     {
-        return $this->redirectToRoute('admin.recipe.index');
+        return $this->redirectToRoute('oidc.login');
     }
 
     #[Route('/logout', name: 'app_logout')]
