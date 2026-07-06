@@ -23,7 +23,30 @@ class OidcUserProvider implements UserProviderInterface, OidcUserProviderInterfa
      * Summary of SCOPES
      * @var array
      */
-    public const SCOPES = ['openid', 'email', 'profile'];
+    public const SCOPES = [
+        'openid',
+        'email',
+        'profile',
+        "cirad_assignment",
+        "cirad_photo",
+    ];
+
+//     -userData: {#607 ▼
+//     +"organism": "CIRAD"
+//     +"name": "Sevan KABAKIAN"
+//     +"nickname": "Sevan"
+//     +"photo": "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIy ▶"
+//     +"department": "Dgdrd"
+//     +"given_name": "Sevan"
+//     +"family_name": "Kabakian"
+//     +"organizational_unit": "Dgdrd - dsi"
+//     +"email": "sevan.kabakian@cirad.fr"
+//     +"sub": "kabakian"
+//     +"service": "https://pmm-catalogue-sites.cirad.fr:8442/login/check"
+//     +"auth_time": 1783329344
+//     +"id": "kabakian"
+//     +"client_id": "KqHKSaVRrt6HsXQyezGixU5afYot2S"
+//   }
 
     /**
      * Summary of ALLOWED_USERS
